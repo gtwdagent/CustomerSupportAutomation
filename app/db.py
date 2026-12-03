@@ -9,6 +9,28 @@ def connect() -> psycopg.Connection:
     return psycopg.connect(settings.database_url, autocommit=True, row_factory=dict_row)
 
 
+def get_google_refresh_token() -> str | None:
+    with connect() as conn:
+        row = conn.execute(
+            "select encrypted_refresh_token from google_oauth_tokens where id = 1"
+        ).fetchone()
+        return row["encrypted_refresh_token"] if row else None
+
+
+def save_google_refresh_token(encrypted_refresh_token: str) -> None:
+    with connect() as conn:
+        conn.execute(
+            """
+            insert into google_oauth_tokens (id, encrypted_refresh_token)
+            values (1, %s)
+            on conflict (id) do update
+              set encrypted_refresh_token = excluded.encrypted_refresh_token,
+                  updated_at = now()
+            """,
+            (encrypted_refresh_token,),
+        )
+
+
 def start_event(gmail_message_id: str) -> dict | None:
     """Claim a message. Returns None when it is already handled or in progress."""
     with connect() as conn:

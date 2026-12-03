@@ -6,10 +6,17 @@ Polls a demo Gmail inbox, saves every email in Supabase, and answers from a know
 
 Copy `.env.example` to `.env` and set:
 
-1. Gmail OAuth. Create a demo Gmail account and a Google Cloud desktop client with the `gmail.modify` scope. Put `credentials.json` in the project root, then run `uv run python scripts/get_refresh_token.py` and copy the three printed values into `.env`.
-2. `DATABASE_URL`. Create a Supabase project, run `supabase db push` for `supabase/migrations/20261028100000_create_tables.sql`, and use the session pooler string on port 5432.
-3. `DEEPSEEK_API_KEY`.
-4. `DASHBOARD_PASSWORD`.
+1. Gmail OAuth. Create a Google Cloud **Web application** OAuth client with the `gmail.modify` scope and register `https://gettheworkdone.in/` as an authorized redirect URI. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `GOOGLE_REDIRECT_URI` in `.env`.
+2. Generate an encryption key for the OAuth refresh token and set `GOOGLE_TOKEN_ENCRYPTION_KEY` in `.env`:
+
+   ```
+   uv run python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+   ```
+
+   Keep this key stable and private; changing it makes the stored token unreadable.
+3. `DATABASE_URL`. Create a Supabase project, apply all migrations with `supabase db push`, and use the session pooler string on port 5432.
+4. `DEEPSEEK_API_KEY`.
+5. `DASHBOARD_PASSWORD`.
 
 Seed the knowledge base with `uv run python -m scripts.seed_knowledge_base`.
 
@@ -22,6 +29,7 @@ cd dashboard && npm run dev
 ```
 
 Open the Vite URL and log in with `DASHBOARD_USERNAME` and `DASHBOARD_PASSWORD`. Health check: `http://127.0.0.1:8000/health`.
+After deploying behind `https://gettheworkdone.in`, sign in to the dashboard and visit `https://gettheworkdone.in/auth/google` to connect Gmail. The refresh token is encrypted before it is stored in Postgres.
 
 Try one decision without sending mail:
 

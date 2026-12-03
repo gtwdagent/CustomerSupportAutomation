@@ -9,7 +9,9 @@ load_dotenv()
 class Settings(BaseSettings):
     google_client_id: str
     google_client_secret: str
-    google_refresh_token: str
+    google_refresh_token: str = ""
+    google_redirect_uri: str = "https://gettheworkdone.in/"
+    google_token_encryption_key: str = ""
     database_url: str = ""
     deepseek_api_key: str = Field(
         default="",
