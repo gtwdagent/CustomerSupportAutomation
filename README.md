@@ -8,7 +8,7 @@ Copy `.env.example` to `.env` and set:
 
 1. Gmail OAuth. Create a demo Gmail account and a Google Cloud desktop client with the `gmail.modify` scope. Put `credentials.json` in the project root, then run `uv run python scripts/get_refresh_token.py` and copy the three printed values into `.env`.
 2. `DATABASE_URL`. Create a Supabase project, run `supabase db push` for `supabase/migrations/20261028100000_create_tables.sql`, and use the session pooler string on port 5432.
-3. `ANTHROPIC_API_KEY`.
+3. `DEEPSEEK_API_KEY`.
 4. `DASHBOARD_PASSWORD`.
 
 Seed the knowledge base with `uv run python -m scripts.seed_knowledge_base`.
