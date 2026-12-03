@@ -5,8 +5,8 @@ from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 
 from app.config import settings
+from app.google_oauth import SCOPES, get_refresh_token
 
-SCOPES = ["https://www.googleapis.com/auth/gmail.modify"]
 PROCESSED_LABEL = "ai-processed"
 ESCALATED_LABEL = "needs-human"
 
@@ -15,7 +15,7 @@ class Gmail:
     def __init__(self) -> None:
         creds = Credentials(
             token=None,
-            refresh_token=settings.google_refresh_token,
+            refresh_token=get_refresh_token(),
             token_uri="https://oauth2.googleapis.com/token",
             client_id=settings.google_client_id,
             client_secret=settings.google_client_secret,
