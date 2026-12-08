@@ -14,7 +14,7 @@ Copy `.env.example` to `.env` and set:
    ```
 
    Keep this key stable and private; changing it makes the stored token unreadable.
-3. `DATABASE_URL`. Create a Supabase project, apply all migrations with `supabase db push`, and use the session pooler string on port 5432.
+3. `DATABASE_URL`. Create a Supabase project, apply all migrations with `supabase db push`, and use the Supabase session pooler connection string on port 5432. Copy the URL into `.env` (not `.env.example`); percent-encode reserved characters in the username or password (for example, `@` as `%40` and `#` as `%23`). `?sslmode=require&connect_timeout=10` may be added to the URL if it is not already present. Optionally set `GOOGLE_REFRESH_TOKEN` as a Gmail fallback for temporary database outages; the database-stored encrypted token still takes precedence when the database is available.
 4. `DEEPSEEK_API_KEY`.
 5. `DASHBOARD_PASSWORD`.
 
