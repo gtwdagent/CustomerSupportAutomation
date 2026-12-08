@@ -1,3 +1,4 @@
+import psycopg
 from cryptography.fernet import Fernet, InvalidToken
 from google_auth_oauthlib.flow import Flow
 
@@ -49,7 +50,16 @@ def decrypt_refresh_token(encrypted_refresh_token: str) -> str:
 
 
 def get_refresh_token() -> str:
-    encrypted_refresh_token = db.get_google_refresh_token()
+    try:
+        encrypted_refresh_token = db.get_google_refresh_token()
+    except (db.DatabaseConnectionError, psycopg.Error) as exc:
+        if settings.google_refresh_token:
+            return settings.google_refresh_token
+        raise RuntimeError(
+            "The database is unreachable and GOOGLE_REFRESH_TOKEN is not configured. "
+            "Fix DATABASE_URL or set GOOGLE_REFRESH_TOKEN as a fallback."
+        ) from exc
+
     if encrypted_refresh_token:
         return decrypt_refresh_token(encrypted_refresh_token)
     if settings.google_refresh_token:
