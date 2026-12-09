@@ -24,7 +24,7 @@ Seed the knowledge base with `uv run python -m scripts.seed_knowledge_base`.
 
 ```
 uv run fastapi dev app/main.py
-uv run watchfiles "python -m app.poller" app .env
+uv run watchfiles "uv run python -m app.poller" app .env
 cd dashboard && npm run dev
 ```
 

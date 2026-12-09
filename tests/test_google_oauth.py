@@ -15,13 +15,28 @@ os.environ.update(
 
 from cryptography.fernet import Fernet
 from fastapi.testclient import TestClient
+from psycopg import ProgrammingError
 
+from app import db
 from app.config import settings
-from app.google_oauth import create_oauth_flow, decrypt_refresh_token, encrypt_refresh_token
+from app.google_oauth import (
+    create_oauth_flow,
+    decrypt_refresh_token,
+    encrypt_refresh_token,
+    get_refresh_token,
+)
 from app.main import OAUTH_STATE_COOKIE, app
 
 
 class GoogleOAuthTests(unittest.TestCase):
+    def test_invalid_database_url_reports_reserved_character_guidance(self) -> None:
+        with (
+            patch.object(settings, "database_url", "invalid-database-url"),
+            patch("app.db.psycopg.connect", side_effect=ProgrammingError("invalid URL")),
+        ):
+            with self.assertRaisesRegex(db.DatabaseConnectionError, "Percent-encode"):
+                db.connect()
+
     def test_web_flow_uses_registered_root_callback(self) -> None:
         with patch.object(settings, "google_redirect_uri", "https://gettheworkdone.in/"):
             flow = create_oauth_flow()
@@ -73,6 +88,25 @@ class GoogleOAuthTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 503)
         self.assertIn("GOOGLE_TOKEN_ENCRYPTION_KEY", response.json()["detail"])
+
+    def test_refresh_token_falls_back_when_database_is_unreachable(self) -> None:
+        from app.db import DatabaseConnectionError
+
+        with (
+            patch("app.google_oauth.db.get_google_refresh_token", side_effect=DatabaseConnectionError("timeout")),
+            patch.object(settings, "google_refresh_token", "fallback-refresh-token"),
+        ):
+            self.assertEqual(get_refresh_token(), "fallback-refresh-token")
+
+    def test_refresh_token_reports_database_and_fallback_configuration(self) -> None:
+        from app.db import DatabaseConnectionError
+
+        with (
+            patch("app.google_oauth.db.get_google_refresh_token", side_effect=DatabaseConnectionError("timeout")),
+            patch.object(settings, "google_refresh_token", ""),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "DATABASE_URL|GOOGLE_REFRESH_TOKEN"):
+                get_refresh_token()
 
     def test_callback_rejects_missing_state_cookie(self) -> None:
         client = TestClient(app, base_url="https://testserver")

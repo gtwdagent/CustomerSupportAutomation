@@ -5,8 +5,33 @@ from psycopg.types.json import Jsonb
 from app.config import settings
 
 
+class DatabaseConnectionError(RuntimeError):
+    """Raised when the configured database cannot be reached."""
+
+
 def connect() -> psycopg.Connection:
-    return psycopg.connect(settings.database_url, autocommit=True, row_factory=dict_row)
+    if not settings.database_url.strip():
+        raise DatabaseConnectionError(
+            "DATABASE_URL is not configured. Copy .env.example to .env and set DATABASE_URL."
+        )
+
+    try:
+        return psycopg.connect(
+            settings.database_url,
+            autocommit=True,
+            row_factory=dict_row,
+            connect_timeout=10,
+        )
+    except psycopg.ProgrammingError as exc:
+        raise DatabaseConnectionError(
+            "DATABASE_URL is invalid. Percent-encode reserved characters in the username "
+            "or password (for example, @ as %40 and # as %23)."
+        ) from exc
+    except psycopg.Error as exc:
+        raise DatabaseConnectionError(
+            "Unable to connect to PostgreSQL. Verify DATABASE_URL, network access, "
+            "and that the Supabase database or pooler is reachable on its configured port."
+        ) from exc
 
 
 def get_google_refresh_token() -> str | None:
