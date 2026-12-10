@@ -17,7 +17,6 @@ from app.guards import skip_reason
 logger = logging.getLogger(__name__)
 MAX_ATTEMPTS = 3
 
-
 def handle_message(gmail: Gmail, message_id: str) -> None:
     event = db.start_event(message_id)
     if event is None:
@@ -38,7 +37,6 @@ def handle_message(gmail: Gmail, message_id: str) -> None:
 def process(gmail: Gmail, message_id: str) -> tuple[str, dict]:
     message = gmail.get_message(message_id)
     headers = get_headers(message)
-
     reason = skip_reason(message, headers, gmail.address)
     if reason:
         return "skipped", {"reason": reason}
@@ -53,7 +51,6 @@ def process(gmail: Gmail, message_id: str) -> tuple[str, dict]:
         return "skipped", {"reason": "thread is escalated"}
 
     decision = decide(format_thread(thread, gmail.address), has_attachments(message))
-
     sent = gmail.send_reply(message, decision.reply)
     db.save_message(ticket_id, sent["id"], "out", gmail.address, decision.reply)
     if decision.action == "escalate":
