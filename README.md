@@ -30,6 +30,7 @@ cd dashboard && npm run dev
 
 Open the Vite URL and log in with `DASHBOARD_USERNAME` and `DASHBOARD_PASSWORD`. Health check: `http://127.0.0.1:8000/health`.
 After deploying behind `https://gettheworkdone.in`, sign in to the dashboard and visit `https://gettheworkdone.in/auth/google` to connect Gmail. The refresh token is encrypted before it is stored in Postgres.
+You can open the same web authorization flow from a terminal with `uv run python scripts/get_refresh_token.py`. The app must be deployed and reachable, and the browser will prompt you to sign in to the dashboard if needed.
 
 Try one decision without sending mail:
 
